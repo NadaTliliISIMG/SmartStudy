@@ -34,7 +34,13 @@
     - a2enmod authz_groupfile
     - a2enconf nagios4-cgi
   changed_when: false
-  notify: Restart Apache
+
+# A task with "changed_when: false" never triggers a handler, so Apache is restarted explicitly:
+# without a restart the CGI module is not loaded and the browser downloads status.cgi instead of showing it.
+- name: Restart Apache so the CGI module and the Nagios interface are loaded
+  ansible.builtin.service:
+    name: apache2
+    state: restarted
 
 - name: Start Nagios and Apache now and at every boot
   ansible.builtin.service:
